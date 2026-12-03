@@ -44,7 +44,7 @@ Meta.EDS <- Meta.EDS %>%
                 distinct()
 
 # Save data in .rda-file and make it part of package
-use_data(Meta.EDS, overwrite = TRUE)
+usethis::use_data(Meta.EDS, overwrite = TRUE)
 
 
 
