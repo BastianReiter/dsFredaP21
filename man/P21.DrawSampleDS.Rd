@@ -4,18 +4,18 @@
 \alias{P21.DrawSampleDS}
 \title{P21.DrawSampleDS}
 \usage{
-P21.DrawSampleDS(RawDataSetName.S = "P21.RawDataSet", SampleSize.S = 100)
+P21.DrawSampleDS(SourceDataSetName.S = "P21.SourceDataSet", SampleSize.S = 100)
 }
 \arguments{
-\item{RawDataSetName.S}{\code{string} - Name of Raw Data Set object (list) on server - Default: 'P21.RawDataSet'}
+\item{SourceDataSetName.S}{\code{string} - Name of Source Data Set object (list) on server - Default: 'P21.SourceDataSet'}
 
 \item{SampleSize.S}{\code{count} - Number of patients in sample}
 }
 \value{
-A \code{list} containing a subset of Raw Data Set
+A \code{list} containing a subset of Source Data Set
 }
 \description{
-Draws a sample (subset) from Raw Data Set
+Draws a sample (subset) from Source Data Set
 }
 \details{
 Server-side ASSIGN method

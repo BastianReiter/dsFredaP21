@@ -6,88 +6,88 @@ library(dplyr)
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Load P21 data as raw data set
+# Load P21 data as Source data set
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-P21.RawDataSet <- readRDS("../Data/P21/RawDataSet.rds")
-#RawDataSetProc <- readRDS(file = "./Development/Data/RealData/RawDataSet_PreProcessed.rds")
+P21.SourceDataSet <- readRDS("../Data/P21/SourceDataSet.rds")
+#SourceDataSetProc <- readRDS(file = "./Development/Data/RealData/SourceDataSet_PreProcessed.rds")
 
 
-RDSPreparation <- dsFreda::PrepareRawDataDS(RawDataSetName.S = "P21.RawDataSet",
+SDSPreparation <- dsFreda::PrepareSourceDataDS(SourceDataSetName.S = "P21.SourceDataSet",
                                             Module.S = "P21",
                                             FeatureNames.Dictionary.S = list(Department = c(FAB = "Fachabteilung")),
                                             FeatureNames.FuzzyStringMatching.Run.S = TRUE,
-                                            CurateFeatureNames.S = TRUE,
+                                            RefineFeatureNames.S = TRUE,
                                             Conversion.DateIntoPOSIXct.S = .encode_tidy_eval("list('.All' = c('%Y%m%d%H%M', '%Y%m%d', '%Y-%m-%d'))", .get_encode_dictionary()))
                                             #Conversion.DateIntoPOSIXct.S = list(".All" = "c('%Y%m%d%H%M', '%Y%m%d', '%Y-%m-%d')") %>% map(\(x) .encode_tidy_eval(x, .get_encode_dictionary())))
 
-P21.RawDataSet <- RDSPreparation$RawDataSet
+P21.SourceDataSet <- SDSPreparation$SourceDataSet
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Check Tables for existence and completeness
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-RDSTableCheck <- dsFreda::GetDataSetCheckDS(DataSetName.S = "P21.RawDataSet",
+SDSTableCheck <- dsFreda::GetDataSetCheckDS(DataSetName.S = "P21.SourceDataSet",
                                             Module.S = "P21",
-                                            Stage.S = "Raw")
+                                            Stage.S = "Source")
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# OPTIONAL: Draw sample from Raw Data Set
+# OPTIONAL: Draw sample from Source Data Set
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-# P21.RawDataSet <- P21.DrawSampleDS(RawDataSetName.S = "P21.RawDataSet",
+# P21.SourceDataSet <- P21.DrawSampleDS(SourceDataSetName.S = "P21.SourceDataSet",
 #                                    SampleSize.S = 5000)
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Curate data
+# Refine data
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-CurationOutput <- dsFreda::CurateDataDS(RawDataSetName.S = "P21.RawDataSet",
+RefinementOutput <- dsFreda::RefineDataDS(SourceDataSetName.S = "P21.SourceDataSet",
                                         Module.S = "P21")
 
-P21.CuratedDataSet <- CurationOutput$DataSet
+P21.RefinedDataSet <- RefinementOutput$DataSet
 
-CDSTableCheck <- GetDataSetCheckDS(DataSetName.S = "P21.CuratedDataSet",
+RDSTableCheck <- GetDataSetCheckDS(DataSetName.S = "P21.RefinedDataSet",
                                    Module.S = "P21",
-                                   Stage.S = "Curated")
+                                   Stage.S = "Refined")
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Augment data
+# Enrich data
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 # Only Comorbidity assessment
 #-------------------------------------------------------------------------------
 
-Comorb <- P21.AssessComorbidityDS(DiagnosisData.S = "P21.CuratedDataSet$DiagnosisICD",
+Comorb <- P21.AssessComorbidityDS(DiagnosisData.S = "P21.RefinedDataSet$DiagnosisICD",
                                   DiagnosticCodeFeature.S = "ICD10Code",
                                   IDFeature.S = "CaseID",
                                   IgnoredCategories.S = c("canc", "metacanc"))
 
 
-# Further Augmentation
+# Further Enrichment
 #-------------------------------------------------------------------------------
 
-AugmentationOutput <- P21.AugmentDataDS(CuratedDataSetName.S = "P21.CuratedDataSet")
+EnrichmentOutput <- P21.EnrichDataDS(RefinedDataSetName.S = "P21.RefinedDataSet")
 
-ADS <- AugmentationOutput$AugmentedDataSet
+EDS <- EnrichmentOutput$EnrichedDataSet
 
-ADSTableCheck <- GetDataSetCheckDS(DataSetName.S = "ADS",
+EDSTableCheck <- GetDataSetCheckDS(DataSetName.S = "EDS",
                                    Module.S = "P21",
-                                   Stage.S = "Augmented")
+                                   Stage.S = "Enriched")
 
-# saveRDS(ADS, file = "P21_TestADS.rds")
+# saveRDS(EDS, file = "P21_TestEDS.rds")
 #
 # encryptr::genkeys()
 #
-# encryptr::encrypt_file(.path = "P21_TestADS.rds",
-#                        crypt_file_name = "P21_TestADS.rds.encryptr.bin",
+# encryptr::encrypt_file(.path = "P21_TestEDS.rds",
+#                        crypt_file_name = "P21_TestEDS.rds.encryptr.bin",
 #                        public_key_path = "id_rsa.pub")
 #
-# encryptr::decrypt_file(.path = "P21_TestADS.rds.encryptr.bin",
-#                        file_name = "P21_TestADS.rds",
+# encryptr::decrypt_file(.path = "P21_TestEDS.rds.encryptr.bin",
+#                        file_name = "P21_TestEDS.rds",
 #                        private_key_path = "id_rsa")
 
 

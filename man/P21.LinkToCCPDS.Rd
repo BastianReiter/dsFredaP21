@@ -5,17 +5,17 @@
 \title{P21.LinkToCCPDS}
 \usage{
 P21.LinkToCCPDS(
-  P21CDSName.S = "P21.CuratedDataSet",
-  CCPADSName.S = "CCP.AugmentedDataSet",
+  P21RDSName.S = "P21.RefinedDataSet",
+  CCPEDSName.S = "CCP.EnrichedDataSet",
   CCPLinkPatIDFeature.S = "DKTKIDLocal",
   Tolerance.DischargeToDiagnosis.S = 30,
   Tolerance.DiagnosisToAdmission.S = 30
 )
 }
 \arguments{
-\item{P21CDSName.S}{\code{string} - Name of P21 Curated Data Set on servers}
+\item{P21RDSName.S}{\code{string} - Name of P21 Refined Data Set on servers}
 
-\item{CCPADSName.S}{\code{string} - Name of CCP Augmented Data Set on servers}
+\item{CCPEDSName.S}{\code{string} - Name of CCP Enriched Data Set on servers}
 
 \item{CCPLinkPatIDFeature.S}{\code{string} - Name of feature that contains CCP Patient IDs that can be linked with P21 Patient IDs}
 

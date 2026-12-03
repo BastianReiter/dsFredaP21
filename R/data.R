@@ -5,14 +5,27 @@
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Meta.ADS.rda
+# FREDAModule.P21.rda
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#' Meta data: Table names, feature names and eligible values in AugmentedDataSet (ADS)
+#' The FREDA Module for P21 data
+#'
+#' @format ## `FREDAModule.P21`
+#' @return The structure of FREDA Modules is described in \code{\link{Freda::FREDAModule.Template}}.
+#' @author Bastian Reiter
+"FREDAModule.P21"
+
+
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Meta.EDS.rda
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#' Meta data: Table names, feature names and eligible values in EnrichedDataSet (EDS)
 #'
 #' A \code{tibble} containing meta data
 #'
-#' @format ## `Meta.ADS`
+#' @format ## `Meta.EDS`
 #' \code{tibble}
 #' \describe{
 #'   \item{TableName}{Table name}
@@ -24,7 +37,7 @@
 #'   \item{FeatureIsFromCDS}{logical}
 #' }
 #' @author Bastian Reiter
-"Meta.ADS"
+"Meta.EDS"
 
 
 

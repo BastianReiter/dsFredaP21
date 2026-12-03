@@ -1,36 +1,36 @@
 
 #' P21.DrawSampleDS
 #'
-#' Draws a sample (subset) from Raw Data Set
+#' Draws a sample (subset) from Source Data Set
 #'
 #' Server-side ASSIGN method
 #'
-#' @param RawDataSetName.S \code{string} - Name of Raw Data Set object (list) on server - Default: 'P21.RawDataSet'
+#' @param SourceDataSetName.S \code{string} - Name of Source Data Set object (list) on server - Default: 'P21.SourceDataSet'
 #' @param SampleSize.S \code{count} - Number of patients in sample
 #'
-#' @return A \code{list} containing a subset of Raw Data Set
+#' @return A \code{list} containing a subset of Source Data Set
 #'
 #' @export
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-P21.DrawSampleDS <- function(RawDataSetName.S = "P21.RawDataSet",
+P21.DrawSampleDS <- function(SourceDataSetName.S = "P21.SourceDataSet",
                              SampleSize.S = 100)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- Argument Validation ---
-  assert_that(is.string(RawDataSetName.S),
+  assert_that(is.string(SourceDataSetName.S),
               is.count(SampleSize.S))
 
 #-------------------------------------------------------------------------------
 
   # Evaluate input argument
-  RawDataSet <- eval(parse(text = RawDataSetName.S), envir = parent.frame())
+  SourceDataSet <- eval(parse(text = SourceDataSetName.S), envir = parent.frame())
 
 #-------------------------------------------------------------------------------
 
   # Get all available PatientIDs
-  AllPatientIDs <- unique(RawDataSet$Case$PatientID)
+  AllPatientIDs <- unique(SourceDataSet$Case$PatientID)
   AvailableNumberPatients <- length(unique(AllPatientIDs))
 
   # Reduce SampleSize if necessary
@@ -41,23 +41,22 @@ P21.DrawSampleDS <- function(RawDataSetName.S = "P21.RawDataSet",
                              size = SampleSize.S)
 
   # Get the corresponding CaseIDs
-  SampleCaseIDs <- RawDataSet$Case %>%
+  SampleCaseIDs <- SourceDataSet$Case %>%
                         filter(PatientID %in% SamplePatientIDs) %>%
                         pull(CaseID) %>%
                         unique()
 
-  # Subset RDS tables with sampled PatientIDs
-  RawDataSetSample <- RawDataSet %>%
-                          imap(function(Table, tablename)
-                               {
-                                  if (length(Table) > 0 && nrow(Table) > 0)
-                                  {
-                                      return(Table %>% filter(CaseID %in% SampleCaseIDs))
-                                  }
-                                  else { return(NULL) }
-                               })
+  # Subset SDS tables with sampled PatientIDs
+  SourceDataSetSample <- SourceDataSet %>%
+                            imap(function(Table, tablename)
+                                 {
+                                    if (length(Table) > 0 && nrow(Table) > 0)
+                                    {
+                                        return(Table %>% filter(CaseID %in% SampleCaseIDs))
+                                    }
+                                    else { return(NULL) }
+                                 })
 
 #-------------------------------------------------------------------------------
-  return(RawDataSetSample)
-
+  return(SourceDataSetSample)
 }

@@ -5,8 +5,8 @@
 #'
 #' Server-side ASSIGN method
 #'
-#' @param P21CDSName.S \code{string} - Name of P21 Curated Data Set on servers
-#' @param CCPADSName.S \code{string} - Name of CCP Augmented Data Set on servers
+#' @param P21RDSName.S \code{string} - Name of P21 Refined Data Set on servers
+#' @param CCPEDSName.S \code{string} - Name of CCP Enriched Data Set on servers
 #' @param CCPLinkPatIDFeature.S \code{string} - Name of feature that contains CCP Patient IDs that can be linked with P21 Patient IDs
 #' @param Tolerance.DischargeToDiagnosis.S \code{integer}
 #' @param Tolerance.DiagnosisToAdmission.S \code{integer}
@@ -17,23 +17,23 @@
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-P21.LinkToCCPDS <- function(P21CDSName.S = "P21.CuratedDataSet",
-                            CCPADSName.S = "CCP.AugmentedDataSet",
+P21.LinkToCCPDS <- function(P21RDSName.S = "P21.RefinedDataSet",
+                            CCPEDSName.S = "CCP.EnrichedDataSet",
                             CCPLinkPatIDFeature.S = "DKTKIDLocal",
                             Tolerance.DischargeToDiagnosis.S = 30,
                             Tolerance.DiagnosisToAdmission.S = 30)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
-  # P21CDSName.S <- "P21.CuratedDataSet"
-  # CCPADSName.S <- "CCP.AugmentedDataSet"
+  # P21RDSName.S <- "P21.RefinedDataSet"
+  # CCPEDSName.S <- "CCP.EnrichedDataSet"
   # CCPLinkPatIDFeature.S <- "DKTKIDLocal"
   # Tolerance.DischargeToDiagnosis.S <- 30
   # Tolerance.DiagnosisToAdmission.S <- 30
 
   # --- Argument Validation ---
-  assert_that(is.string(P21CDSName.S),
-              is.string(CCPADSName.S),
+  assert_that(is.string(P21RDSName.S),
+              is.string(CCPEDSName.S),
               is.string(CCPLinkPatIDFeature.S),
               is.count(Tolerance.DischargeToDiagnosis.S),
               is.count(Tolerance.DiagnosisToAdmission.S))
@@ -41,19 +41,19 @@ P21.LinkToCCPDS <- function(P21CDSName.S = "P21.CuratedDataSet",
 #-------------------------------------------------------------------------------
 
   # Get local objects: Parse expression and evaluate
-  P21.CDS <- eval(parse(text = P21CDSName.S), envir = parent.frame())
-  CCP.ADS <- eval(parse(text = CCPADSName.S), envir = parent.frame())
+  P21.RDS <- eval(parse(text = P21RDSName.S), envir = parent.frame())
+  CCP.EDS <- eval(parse(text = CCPEDSName.S), envir = parent.frame())
 
 #-------------------------------------------------------------------------------
 
-  P21.CaseInfo <- P21.CDS$Case %>%
+  P21.CaseInfo <- P21.RDS$Case %>%
                       select(PatientID,
                              CaseID,
                              AdmissionDate,
                              DischargeDate)
 
   # Linkage of CCP PatientIDs with P21 PatientIDs and thus linkage of CCP PatientIDs to all associated P21 CaseIDs
-  MapCCPPatToP21Cases <- CCP.ADS$Patient %>%
+  MapCCPPatToP21Cases <- CCP.EDS$Patient %>%
                             mutate(LinkPatientID = .data[[CCPLinkPatIDFeature.S]]) %>%
                             select(PatientID,
                                    LinkPatientID) %>%
@@ -66,7 +66,7 @@ P21.LinkToCCPDS <- function(P21CDSName.S = "P21.CuratedDataSet",
   # 3) Sort by hierarchy
   # 4) Save most likely P21 case ID
   #-----------------------------------------------------------------------------
-  Mapping <- CCP.ADS$Diagnosis %>%
+  Mapping <- CCP.EDS$Diagnosis %>%
                 select(PatientID,
                        DiagnosisID,
                        DiagnosisDate) %>%
