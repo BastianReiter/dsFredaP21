@@ -5,14 +5,14 @@
 \title{P21.GetCohortDescriptionDS}
 \usage{
 P21.GetCohortDescriptionDS(
-  DataSetName.S = "P21.AugmentedDataSet",
-  Stage.S = "Augmented"
+  DataSetName.S = "P21.EnrichedDataSet",
+  Stage.S = "Enriched"
 )
 }
 \arguments{
-\item{DataSetName.S}{\code{string} - Name of Data Set object (list) on server, usually "RawDataSet", "CuratedDataSet" or "AugmentedDataSet"}
+\item{DataSetName.S}{\code{string} - Name of Data Set object (list) on server, usually "SourceDataSet", "RefinedDataSet" or "EnrichedDataSet"}
 
-\item{Stage.S}{\code{string} - Indicating the transformation stage of the described data set, one of "Raw" / "Curated" / "Augmented" - Default: "Augmented"}
+\item{Stage.S}{\code{string} - Indicating the transformation stage of the described data set, one of "Source" / "Refined" / "Enriched" - Default: "Enriched"}
 }
 \value{
 \code{list}

@@ -2,7 +2,7 @@ AggregateMethods:
     P21.GetCohortDescriptionDS,
 AssignMethods:
     P21.AssessComorbidityDS,
-    P21.AugmentDataDS,
-    P21.CurateDataDS,
+    P21.EnrichDataDS,
+    P21.RefineDataDS,
     P21.DrawSampleDS,
     P21.LinkToCCPDS

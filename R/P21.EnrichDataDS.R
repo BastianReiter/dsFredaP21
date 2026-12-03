@@ -1,19 +1,19 @@
 
-#' P21.AugmentDataDS
+#' P21.EnrichDataDS
 #'
 #' `r lifecycle::badge("experimental")` \cr\cr
-#' Transforms Curated Data Set (CDS) into Augmented Data Set (ADS)
+#' Transforms Refined Data Set (RDS) into Enriched Data Set (EDS)
 #'
 #' Server-side ASSIGN method
 #'
-#' @param CuratedDataSetName.S \code{character} - Name of the Curated Data Set object on server - Default: 'P21.CuratedDataSet'
+#' @param RefinedDataSetName.S \code{character} - Name of the Refined Data Set object on server - Default: 'P21.RefinedDataSet'
 #' @param Settings.S \code{list} - Settings passed to function
 #'                   \itemize{\item CreateSubsets \code{list}
 #'                                \itemize{\item Cancer \code{logical} - Default: \code{TRUE}
 #'                                         \item HIVCancer \code{logical} - Default: \code{FALSE}}}
 #'
 #' @return A \code{list} containing the following objects:
-#'         \itemize{\item AugmentedDataSet \code{list}
+#'         \itemize{\item EnrichedDataSet \code{list}
 #'                      \itemize{\item Case \code{data.frame}
 #'                               \item Diagnosis \code{data.frame}
 #'                               \item Events \code{data.frame}
@@ -21,14 +21,14 @@
 #'                               \item PatientCancer \code{data.frame}
 #'                               \item PatientHIVCancer \code{data.frame}
 #'                               \item Procedures \code{data.frame} }
-#'                  \item AugmentationReport \code{list}
+#'                  \item EnrichmentReport \code{list}
 #'                  \item Messages \code{list}}
 #'
 #' @export
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
+P21.EnrichDataDS <- function(RefinedDataSetName.S = "P21.RefinedDataSet",
                               Settings.S = list(CreateSubsets = list(Cancer = TRUE,
                                                                      HIVCancer = FALSE)))
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -42,7 +42,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 #===============================================================================
 
   # --- For Testing Purposes ---
-  # CDS <- CuratedDataSet
+  # RDS <- RefinedDataSet
   # Settings.S <- list(CreateSubsets = list(Cancer = TRUE,
   #                                         HIVCancer = TRUE))
 
@@ -56,13 +56,13 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
   if (is.null(Settings$CreateSubsets$HIVCancer)) { Settings$CreateSubsets$HIVCancer <- FALSE }
 
   # --- Argument Validation ---
-  assert_that(is.string(CuratedDataSetName.S))
+  assert_that(is.string(RefinedDataSetName.S))
 
 
 #-------------------------------------------------------------------------------
 
   # Get local object: Parse expression and evaluate
-  CDS <- eval(parse(text = CuratedDataSetName.S), envir = parent.frame())
+  RDS <- eval(parse(text = RefinedDataSetName.S), envir = parent.frame())
 
 
 #-------------------------------------------------------------------------------
@@ -71,7 +71,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 
   # Print starting message
   cat("\n")
-  Message <- paste0("Starting Data Augmentation...")
+  Message <- paste0("Starting Data Enrichment...")
   cli::cat_bullet(Message, bullet = "star")
   cat("\n")
 
@@ -79,16 +79,16 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
   options(dplyr.summarise.inform = FALSE)
 
   # Initiate output objects
-  ADS <- list()
-  AugmentationReport <- NULL
+  EDS <- list()
+  EnrichmentReport <- NULL
 
   # Initiate Messaging objects
   Messages <- list()
-  Messages$CheckAugmentationCompletion <- "red"
-  Messages$FinalMessage <- "Augmentation not completed"
+  Messages$CheckEnrichmentCompletion <- "red"
+  Messages$FinalMessage <- "Enrichment not completed"
 
   # ---------- Temporary
-  Aux.SampleSize <- CDS$Case %>%
+  Aux.SampleSize <- RDS$Case %>%
                           ungroup() %>%
                           summarize(Step = "Initial data",
                                     SampleSize = n_distinct(PatientID))
@@ -118,36 +118,36 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 
 
 #===============================================================================
-# Augmented Data Set (ADS)
+# Enriched Data Set (EDS)
 #===============================================================================
 
 #       _______________         ________________
-#      / ADS$Diagnosis \       / ADS$Procedures \
+#      / EDS$Diagnosis \       / EDS$Procedures \
 #      \_______________/       \________________/
 #
 #                      ____________
-#                     / ADM$Events \
+#                     / EDS$Events \
 #                     \____________/
 #
 #                      __________
-#                     / ADS$Case \
+#                     / EDS$Case \
 #                     \__________/
 #
 #                      _____________
-#                     / ADS$Patient \
+#                     / EDS$Patient \
 #                     \_____________/
 #                     --- Optional -------------
 #                      ___________________
-#                     / ADS$PatientCancer \
+#                     / EDS$PatientCancer \
 #                     \___________________/
 #                      ______________________
-#                     / ADS$PatientHIVCancer \
+#                     / EDS$PatientHIVCancer \
 #                     \______________________/
 
 
 
 #-------------------------------------------------------------------------------
-  ProgressBar <- progress_bar$new(format = "Augmenting data... [:bar] :percent in :elapsed  :spin",
+  ProgressBar <- progress_bar$new(format = "Enriching data... [:bar] :percent in :elapsed  :spin",
                                   total = 26, clear = FALSE, width = 100)
 #-------------------------------------------------------------------------------
 
@@ -161,7 +161,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 #     - AdmissionYear: Year of admission for subgrouping in reports
 #     - LengthOfStay: Length of stay per case in days
 #-------------------------------------------------------------------------------
-# Join CDS$Case with CDS$Department
+# Join RDS$Case with RDS$Department
 #-------------------------------------------------------------------------------
 # Look up labels of coded variables via join()
 #     - AdmissionCause
@@ -169,15 +169,15 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 #     - Department
 #-------------------------------------------------------------------------------
 
-  cli::cat_bullet("Initiating ADS$Events", bullet = "info")
+  cli::cat_bullet("Initiating EDS$Events", bullet = "info")
   #-----------------------------------------------------------------------------
-  ADS$Events <- CDS$Case %>%
+  EDS$Events <- RDS$Case %>%
                     group_by(PatientID) %>%
                         mutate(CaseNumber = row_number(),
                                AdmissionYear = lubridate::year(AdmissionDate),
                                LengthOfStay = ceiling(as.numeric(difftime(DischargeDate, AdmissionDate, units = "days") + 1))) %>%
                     ungroup() %>%
-                    full_join(CDS$Department, by = join_by(CaseID)) %>%
+                    full_join(RDS$Department, by = join_by(CaseID)) %>%
                     filter(is.na(PatientID) == FALSE) %>%
                     left_join(dsFredaP21::Res.P21.AdmissionCauses, by = join_by(AdmissionCauseCode)) %>%
                     left_join(dsFredaP21::Res.P21.DischargeReasons, by = join_by(DischargeReasonCode)) %>%
@@ -215,7 +215,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
                     try(ProgressBar$tick())
 
 
-  ADS$Events <- ADS$Events %>%
+  EDS$Events <- EDS$Events %>%
                     arrange(PatientID, AdmissionDate, DepartmentAdmissionDate) %>%
                     mutate(DepartmentIsPseudo = (Department == "Pseudo")) %>%
                     group_by(PatientID, CaseID) %>%
@@ -230,7 +230,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 
   cli::cat_bullet("Processing df_ADM_Events: Discrimination of stays", bullet = "info")
   #-----------------------------------------------------------------------------
-  ADS$Events <- ADS$Events %>%
+  EDS$Events <- EDS$Events %>%
                     ungroup() %>%
                     arrange(PatientID, AdmissionDate, DepartmentAdmissionDate) %>%
                     #--- If Department is "Pseudo" and Transfer Time is neighboring Admission to non-Pseudo-Department, turn it into "real" Department
@@ -248,9 +248,9 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
                     try(ProgressBar$tick())
 
 
-  cli::cat_bullet("Processing ADS$Events: Sorting out real admission and discharge dates", bullet = "info")
+  cli::cat_bullet("Processing EDS$Events: Sorting out real admission and discharge dates", bullet = "info")
   #-----------------------------------------------------------------------------
-  ADS$Events <- ADS$Events %>%
+  EDS$Events <- EDS$Events %>%
                     filter(HasStayedWithoutPause == FALSE | WillStayWithoutPause == FALSE) %>%
                     mutate(DepartmentDischargeDate = if_else(WillStayWithoutPause == TRUE,
                                                              tidytable::lead(DepartmentDischargeDate),
@@ -272,7 +272,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
                     try(ProgressBar$tick())
 
 
-  ADS$Events <- ADS$Events %>%
+  EDS$Events <- EDS$Events %>%
                     arrange(PatientID, AdmissionDate, DepartmentAdmissionDate) %>%
                     group_by(PatientID, CaseID) %>%
                         mutate(TransferNumber = row_number(),
@@ -298,7 +298,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 
 
   # ---------- Temporary
-  AuxSize <- ADS$Events %>% ungroup() %>% summarize(Step = "After first event handling", SampleSize = n_distinct(PatientID))
+  AuxSize <- EDS$Events %>% ungroup() %>% summarize(Step = "After first event handling", SampleSize = n_distinct(PatientID))
   Aux.SampleSize <- rbind(Aux.SampleSize, AuxSize)
 
 
@@ -306,7 +306,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 # Initiate Data Frame of consolidated Case Data
 #===============================================================================
 
-  ADS$Case <- ADS$Events %>%
+  EDS$Case <- EDS$Events %>%
                   group_by(PatientID, CaseID) %>%
                       filter(TransferNumber == 1) %>%
                       select(PatientID,
@@ -353,10 +353,10 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 
 
 #===============================================================================
-# Obtain Discharge Events and add them to ADS$Events
+# Obtain Discharge Events and add them to EDS$Events
 #===============================================================================
 
-  Aux.DischargeEvents <- ADS$Events %>%
+  Aux.DischargeEvents <- EDS$Events %>%
                               group_by(PatientID, CaseID) %>%
                                   filter(TransferNumber == max(TransferNumber)) %>%
                                   mutate(EventDate = DepartmentDischargeDate,
@@ -372,7 +372,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
                               try(ProgressBar$tick())
 
 
-  ADS$Events <- ADS$Events %>%
+  EDS$Events <- EDS$Events %>%
                     ungroup() %>%
                     add_row(Aux.DischargeEvents) %>%
                     arrange(PatientID, CaseID, EventDate)
@@ -381,16 +381,16 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 
 
   # ---------- Temporary
-  AuxSize <- ADS$Events %>% ungroup() %>% summarize(Step = "After discharge events", SampleSize = n_distinct(PatientID))
+  AuxSize <- EDS$Events %>% ungroup() %>% summarize(Step = "After discharge events", SampleSize = n_distinct(PatientID))
   Aux.SampleSize <- rbind(Aux.SampleSize, AuxSize)
 
 
 
 #===============================================================================
-# Reconfigure ADS$Events
+# Reconfigure EDS$Events
 #===============================================================================
 
-  ADS$Events <- ADS$Events %>%
+  EDS$Events <- EDS$Events %>%
                     select(PatientID,
                            YearOfBirth,
                            Sex,
@@ -411,7 +411,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 
 
 #===============================================================================
-# ADS$Diagnosis: Diagnosis-oriented Data Frame
+# EDS$Diagnosis: Diagnosis-oriented Data Frame
 #===============================================================================
 # Create data frame of Case-related ICD codes
 # 1) Attach Case-related ICD Codes
@@ -419,8 +419,8 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 # 3) Use join to identify HIV Disease codes from meta data
 #-------------------------------------------------------------------------------
 
-  ADS$Diagnosis <- ADS$Case %>%
-                        left_join(CDS$DiagnosisICD, by = join_by(CaseID)) %>%
+  EDS$Diagnosis <- EDS$Case %>%
+                        left_join(RDS$DiagnosisICD, by = join_by(CaseID)) %>%
                         left_join(dsFredaP21::Res.HIVCoding.Status, by = join_by(ICD10Code == PrimaryICD10Code,
                                                                                  SecondaryICD10Code == SecondaryICD10Code)) %>%
                         left_join(dsFredaP21::Res.HIVCoding.Diseases, by = join_by(ICD10Code == PrimaryICD10Code,
@@ -431,7 +431,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 
 
 #===============================================================================
-# ADS$Diagnosis
+# EDS$Diagnosis
 #===============================================================================
 # Add code-specific variables:
 #     - ICD10Code.Short: Short form of full ICD Code to get more general (cancer) diagnoses for easier subgrouping
@@ -443,7 +443,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 #     - IsAIDSCode: True, if code is an AIDS code by itself or if it codes for an AIDS defining disease that occurred after an HIV code
 #-------------------------------------------------------------------------------
 
-  ADS$Diagnosis <- ADS$Diagnosis %>%
+  EDS$Diagnosis <- EDS$Diagnosis %>%
                           mutate(ICD10Code.Short = str_sub(ICD10Code, end = 3),      # Get first 3 chars of full ICD code to get more general diagnostic entity
                                  IsCancerCode = if_else(str_starts(ICD10Code, paste(Aux.MetastasisCode, collapse = "|")),
                                                         FALSE,
@@ -482,7 +482,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 
 
 #===============================================================================
-# ADS$Diagnosis
+# EDS$Diagnosis
 #===============================================================================
 # Obtain coded diagnosis labels in two forms:
 #     - DiagnosisGeneral: More general diagnostic entity (except for AIDS codes)
@@ -491,7 +491,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 # Obtain additional Cancer Classification Information from Meta Data
 #-------------------------------------------------------------------------------
 
-  ADS$Diagnosis <- ADS$Diagnosis %>%
+  EDS$Diagnosis <- EDS$Diagnosis %>%
                         left_join(dsFredaP21::Res.ICD10Codes, by = join_by(ICD10Version == ICD10Version,
                                                                            ICD10Code.Short == ICD10Code)) %>%
                         left_join(dsFredaP21::Res.ICD10Codes, by = join_by(ICD10Version == ICD10Version,
@@ -510,7 +510,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 
 
 #===============================================================================
-# ADS$Diagnosis
+# EDS$Diagnosis
 #===============================================================================
 # Reorder columns
 # Omit unneeded variables:
@@ -519,7 +519,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 # Sort by patient pseudonym and admission date
 #-------------------------------------------------------------------------------
 
-  ADS$Diagnosis <- ADS$Diagnosis %>%
+  EDS$Diagnosis <- EDS$Diagnosis %>%
                         select(#--- Patient-specific data ------------------
                                PatientID,
                                YearOfBirth,
@@ -582,7 +582,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 
 
 #===============================================================================
-# ADS$Diagnosis
+# EDS$Diagnosis
 #===============================================================================
 # Define main cancer disease of patients
 #     - IsPresumedMainCancer
@@ -594,7 +594,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 #     - IsFirstAIDSCode: Only presumed if HIV code occurred before or at the same time
 #-------------------------------------------------------------------------------
 
-  ADS$Diagnosis <- ADS$Diagnosis %>%
+  EDS$Diagnosis <- EDS$Diagnosis %>%
                         group_by(PatientID) %>%
                             arrange(AdmissionDate, .by_group = TRUE) %>%      # Sort all coded diagnoses of each patient by admission date
                         #--- Presumed Cancer Diagnosis -------------------
@@ -627,10 +627,10 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 
 
 #===============================================================================
-# Obtain Patient-specific diagnostic events and add them to ADS$Events
+# Obtain Patient-specific diagnostic events and add them to EDS$Events
 #===============================================================================
 
-  Aux.DiagnosisEvents <- ADS$Diagnosis %>%
+  Aux.DiagnosisEvents <- EDS$Diagnosis %>%
                               group_by(PatientID) %>%
                                   mutate(EventDate = AdmissionDate,
                                          #EventDate = AdmissionDate + days(LengthOfStay / 2),
@@ -665,7 +665,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
                               try(ProgressBar$tick())
 
 
-  ADS$Events <- ADS$Events %>%
+  EDS$Events <- EDS$Events %>%
                     ungroup() %>%
                     add_row(Aux.DiagnosisEvents) %>%
                     group_by(PatientID, CaseID) %>%
@@ -684,17 +684,17 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 
 
   # ------------ Temporary
-  AuxSize <- ADS$Events %>% ungroup() %>% summarize(Step = "After diagnosis events", SampleSize = n_distinct(PatientID))
+  AuxSize <- EDS$Events %>% ungroup() %>% summarize(Step = "After diagnosis events", SampleSize = n_distinct(PatientID))
   Aux.SampleSize <- rbind(Aux.SampleSize, AuxSize)
 
 
 #===============================================================================
-# ADS$Case
+# EDS$Case
 #===============================================================================
-# Obtain Presumed Main Cancer Diagnosis and all Potential Main Cancer Diagnoses for every case and add that information to ADS$Case
+# Obtain Presumed Main Cancer Diagnosis and all Potential Main Cancer Diagnoses for every case and add that information to EDS$Case
 #-------------------------------------------------------------------------------
 
-  Aux.CaseSummaries.Diagnosis <- ADS$Diagnosis %>%
+  Aux.CaseSummaries.Diagnosis <- EDS$Diagnosis %>%
                                       group_by(PatientID, CaseID) %>%
                                           summarize(CaseHoldsCancerCodes = any(IsCancerCode == TRUE),
                                                     CaseHoldsMetastasisCodes = any(IsFirstMetastasisCode == TRUE),
@@ -730,7 +730,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 #   - DistinctCodeCountHIV: Count of all distinct HIV codes
 #   - DistinctCodeCountAIDS: Count of all distinct AIDS codes
 
-  Aux.PatientSummaries.Diagnosis <- ADS$Diagnosis %>%
+  Aux.PatientSummaries.Diagnosis <- EDS$Diagnosis %>%
                                         group_by(PatientID) %>%
                                             summarize(DistinctCodeCount = n_distinct(ICD10Code.Short),
                                                       DistinctCodeCountCancer = n_distinct(ICD10Code.Short[IsCancerCode == TRUE & str_starts(ICD10Code, "Z08|Z85|Z92.6") == FALSE]),      # Only count "real" cancer codes
@@ -795,7 +795,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 
 
   # Add Information about Potential Main Cancer Diagnoses to Case Data
-  ADS$Case <- ADS$Case %>%
+  EDS$Case <- EDS$Case %>%
                   left_join(Aux.PatientSummaries.Diagnosis, by = join_by(PatientID)) %>%
                   left_join(Aux.CaseSummaries.Diagnosis, by = join_by(PatientID, CaseID))
                   #=== Update Progress Bar ===
@@ -810,7 +810,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 #-------------------------------------------------------------------------------
 
   # Get score points for Charlson comorbidity categories
-  Aux.ComorbiditiesCharlson <- ADS$Diagnosis %>%
+  Aux.ComorbiditiesCharlson <- EDS$Diagnosis %>%
                                     group_by(CaseID) %>%
                                         distinct(ICD10Code) %>%
                                         comorbidity::comorbidity(id = "CaseID",
@@ -830,7 +830,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 
 
   # Get score points for Elixhauser comorbidity categories
-  Aux.ComorbiditiesElixhauser <- ADS$Diagnosis %>%
+  Aux.ComorbiditiesElixhauser <- EDS$Diagnosis %>%
                                       group_by(CaseID) %>%
                                           distinct(ICD10Code) %>%
                                           comorbidity::comorbidity(id = "CaseID",
@@ -848,7 +848,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
                                                                                       assign0 = TRUE))
 
   # Add Comorbidity Scores to Case Data
-  ADS$Case <- ADS$Case %>%
+  EDS$Case <- EDS$Case %>%
                   left_join(Aux.ScoreCharlson, by = join_by(CaseID)) %>%
                   left_join(Aux.ScoreElixhauser, by = join_by(CaseID))
                   #=== Update Progress Bar ===
@@ -857,11 +857,11 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 
 
 #===============================================================================
-# ADS$Procedures: Data Frame containing information about Procedures coded for each case
+# EDS$Procedures: Data Frame containing information about Procedures coded for each case
 #===============================================================================
 
-  ADS$Procedures <- ADS$Case %>%
-                        left_join(CDS$Procedure, by = join_by(CaseID)) %>%
+  EDS$Procedures <- EDS$Case %>%
+                        left_join(RDS$Procedure, by = join_by(CaseID)) %>%
                         mutate(OPSCode.Short = str_sub(OPSCode, end = 4)) %>%
                         left_join(select(dsFredaP21::Res.OPSCodes, c(OPSCode, Procedure)), by = join_by(OPSCode.Short == OPSCode)) %>%
                         mutate(ProcedureType = case_when(str_starts(OPSCode.Short, "5") & OPSCode.Short %notin% c("5411", "5936") ~ "Surgery",
@@ -882,7 +882,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
                         try(ProgressBar$tick())
 
 
-  Aux.ProcedureEvents <- ADS$Procedures %>%
+  Aux.ProcedureEvents <- EDS$Procedures %>%
                                 group_by(PatientID) %>%
                                     mutate(EventDate = OPSDate,
                                            EventClass = "Procedure",
@@ -911,7 +911,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
                                 try(ProgressBar$tick())
 
 
-  ADS$Events <- ADS$Events %>%
+  EDS$Events <- EDS$Events %>%
                     ungroup() %>%
                     add_row(Aux.ProcedureEvents) %>%
                     #filter(is.na(EventSpecification.A) | EventSpecification.A != "OtherSurgery") %>%       # Disabled this filtering to make pipeline non-cancer-specific
@@ -953,11 +953,11 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 
 
   # ------------ Temporary
-  AuxSize <- ADS$Events %>% ungroup() %>% summarize(Step = "After prodedure events", SampleSize = n_distinct(PatientID))
+  AuxSize <- EDS$Events %>% ungroup() %>% summarize(Step = "After prodedure events", SampleSize = n_distinct(PatientID))
   Aux.SampleSize <- rbind(Aux.SampleSize, AuxSize)
 
 
-  ADS$Events <- ADS$Events %>%
+  EDS$Events <- EDS$Events %>%
                     group_by(PatientID) %>%
                         arrange(EventDate, EventClass, .by_group = TRUE) %>%
                         mutate(LastSurgeryDate = lubridate::as_date(ifelse(EventSubclass == "Surgery",
@@ -1014,7 +1014,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 
 
   # ------------ Temporary
-  AuxSize <- ADS$Events %>% ungroup() %>% summarize(Step = "After event processing", SampleSize = n_distinct(PatientID))
+  AuxSize <- EDS$Events %>% ungroup() %>% summarize(Step = "After event processing", SampleSize = n_distinct(PatientID))
   Aux.SampleSize <- rbind(Aux.SampleSize, AuxSize)
 
 
@@ -1024,7 +1024,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 #   - LastRecordedDischargeDate
 #   - LastRecordedDischargeCategory: Taken as rough momentary "outcome" of medical care
 
-  Aux.PatientSummaries.Events <- ADS$Events %>%
+  Aux.PatientSummaries.Events <- EDS$Events %>%
                                         group_by(PatientID) %>%
                                         summarize(PresumedMainCancerDiagnosisDate = lubridate::as_date(ifelse(any(EventSpecification.A == "Main Cancer Diagnosis"),
                                                                                                        EventDate[EventSpecification.A == "Main Cancer Diagnosis"],
@@ -1097,7 +1097,7 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 #         - Calculate mean length of stay per patient based on age at admission (so only cases of the corresponding age group are included in mean calculation)
 #-------------------------------------------------------------------------------
 
-  Aux.PatientSummaries.CaseInfo <- ADS$Case %>%
+  Aux.PatientSummaries.CaseInfo <- EDS$Case %>%
                                           group_by(PatientID) %>%
                                               arrange(AdmissionDate, .by_group = TRUE) %>%
                                               summarize(YearOfBirth = first(YearOfBirth),
@@ -1135,31 +1135,31 @@ P21.AugmentDataDS <- function(CuratedDataSetName.S = "P21.CuratedDataSet",
 
 
 #===============================================================================
-# ADS$Patient: Consolidate patient-specific data
+# EDS$Patient: Consolidate patient-specific data
 #===============================================================================
 #   - Join all previously created Patient Summaries
 #-------------------------------------------------------------------------------
 
-  ADS$Patient <- Aux.PatientSummaries.CaseInfo %>%
+  EDS$Patient <- Aux.PatientSummaries.CaseInfo %>%
                       left_join(Aux.PatientSummaries.Diagnosis, by = join_by(PatientID)) %>%
                       left_join(Aux.PatientSummaries.Events, by = join_by(PatientID))
 
 
   # ------------ Temporary
-  AuxSize <- ADS$Patient %>% ungroup() %>% summarize(Step = "After creation of ADM_Patients", SampleSize = n_distinct(PatientID))
+  AuxSize <- EDS$Patient %>% ungroup() %>% summarize(Step = "After creation of ADM_Patients", SampleSize = n_distinct(PatientID))
   Aux.SampleSize <- rbind(Aux.SampleSize, AuxSize)
 
 
 
 
 #===============================================================================
-# PATIENT SUBSET ADS$PatientCancer: Only patients with cancer
+# PATIENT SUBSET EDS$PatientCancer: Only patients with cancer
 #===============================================================================
 
 if (Settings$CreateSubsets$Cancer == TRUE)
 {
 
-  ADS$PatientCancer <- ADS$Patient %>%
+  EDS$PatientCancer <- EDS$Patient %>%
                             filter(PatientHoldsMainCancerDiagnosis == TRUE)
 
 
@@ -1167,8 +1167,8 @@ if (Settings$CreateSubsets$Cancer == TRUE)
 # Create auxiliary data frames with summarizing information about cancer patients
 #===============================================================================
 
-  Aux.CancerPatientSummaries.Progress <- ADS$Events %>%
-                                              filter(PatientID %in% ADS$PatientCancer$PatientID) %>%
+  Aux.CancerPatientSummaries.Progress <- EDS$Events %>%
+                                              filter(PatientID %in% EDS$PatientCancer$PatientID) %>%
                                               group_by(PatientID) %>%
                                                   summarize(HadAnyCancerTherapy = any(str_starts(EventSpecification.A, "CancerSurgery")) |
                                                                                     any(EventSubclass %in% c("Chemotherapy",
@@ -1302,13 +1302,13 @@ if (Settings$CreateSubsets$Cancer == TRUE)
 
 
 #===============================================================================
-# ADS$PatientCancer
+# EDS$PatientCancer
 #===============================================================================
 #   - Join all previously created Patient Summaries
 #   - Add Subgrouping of relation between cancer entity and HIV, regardless of actual HIV status
 #-------------------------------------------------------------------------------
 
-  ADS$PatientCancer <- ADS$PatientCancer %>%
+  EDS$PatientCancer <- EDS$PatientCancer %>%
                             left_join(Aux.CancerPatientSummaries.Progress, by = join_by(PatientID)) %>%
                             left_join(Aux.CancerPatientSummaries.TherapySequence, by = join_by(PatientID)) %>%
                             mutate(PatientSubgroupHIVCancerCategory = case_when(MainCancerIsAD == TRUE ~ "HIV-associated AD cancer",
@@ -1319,7 +1319,7 @@ if (Settings$CreateSubsets$HIVCancer)
 {
 
 #===============================================================================
-# SUBSET ADS$PatientHIVCancer: Patients with presumed HIV and cancer
+# SUBSET EDS$PatientHIVCancer: Patients with presumed HIV and cancer
 #===============================================================================
 # Add variable regarding order of presumed HIV and cancer diagnosis:
 #     - HIV before cancer
@@ -1340,7 +1340,7 @@ if (Settings$CreateSubsets$HIVCancer)
 #     - Patients with cancer without AIDS
 #-------------------------------------------------------------------------------
 
-  ADS$PatientHIVCancer <- ADS$PatientCancer %>%
+  EDS$PatientHIVCancer <- EDS$PatientCancer %>%
                                   filter(PatientHoldsHIVCodes == TRUE) %>%
                                   #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                                   mutate(HIVCancerDiagnosisOrder = case_when(PresumedHIVDiagnosisDate < PresumedMainCancerDiagnosisDate ~ "HIV before cancer",
@@ -1371,7 +1371,7 @@ if (Settings$CreateSubsets$HIVCancer)
                                   try(ProgressBar$tick())
 
 
-  vc_HIVCancerCategory <- unique(ADS$PatientHIVCancer$HIVCancerCategory)
+  vc_HIVCancerCategory <- unique(EDS$PatientHIVCancer$HIVCancerCategory)
   names(vc_HIVCancerCategory) <- vc_HIVCancerCategory
 
 
@@ -1387,7 +1387,7 @@ if (Settings$CreateSubsets$HIVCancer)
 # ... and all combinations
 #-------------------------------------------------------------------------------
 
-  Aux.HIVCancerPatientSummaries.HIVCancerSequence <- ADS$PatientHIVCancer %>%
+  Aux.HIVCancerPatientSummaries.HIVCancerSequence <- EDS$PatientHIVCancer %>%
                                                             select(PatientID,
                                                                    PresumedMainCancerDiagnosisDate,
                                                                    PresumedMetastasisDiagnosisDate,
@@ -1421,12 +1421,12 @@ if (Settings$CreateSubsets$HIVCancer)
 
 
 #===============================================================================
-# ADS$PatientHIVCancer
+# EDS$PatientHIVCancer
 #===============================================================================
 #   - Add Diagnosis Sequence
 #-------------------------------------------------------------------------------
 
-  ADS$PatientHIVCancer <- ADS$PatientHIVCancer %>%
+  EDS$PatientHIVCancer <- EDS$PatientHIVCancer %>%
                                 left_join(df_Aux_HIVCancerPatientSummaries_HIVCancerSequence, by = join_by(PatientID)) %>%
                                 ungroup()
                                 #=== Update Progress Bar ===
@@ -1461,20 +1461,20 @@ if (Settings$CreateSubsets$HIVCancer)
 # Final modifications
 #===============================================================================
 
-  # Conversion of ADS tables from tibble to data.frame, because DataSHIELD can handle data.frames better
-  ADS <- ADS %>%
+  # Conversion of EDS tables from tibble to data.frame, because DataSHIELD can handle data.frames better
+  EDS <- EDS %>%
               map(\(Table) as.data.frame(Table))
 
 
 #===============================================================================
-# Define content of AugmentationReport
+# Define content of EnrichmentReport
 #===============================================================================
 
-  ls_AugmentationReport <- list(Test = c("TestReport"))
+  ls_EnrichmentReport <- list(Test = c("TestReport"))
 
 
-  Messages$CheckAugmentationCompletion <- "green"
-  Messages$FinalMessage <- "Augmentation performed successfully!"
+  Messages$CheckEnrichmentCompletion <- "green"
+  Messages$FinalMessage <- "Enrichment performed successfully!"
 
   # },
   #
@@ -1482,15 +1482,15 @@ if (Settings$CreateSubsets$HIVCancer)
   # #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   # warning = function(w)
   #           {
-  #               Messages$CheckAugmentationCompletion <- "yellow"
-  #               Messages$FinalMessage <- paste0("Completed Augmentation with following warning: \n", w)
+  #               Messages$CheckEnrichmentCompletion <- "yellow"
+  #               Messages$FinalMessage <- paste0("Completed Enrichment with following warning: \n", w)
   #           },
   #
   # # In case of occurring error:
   # #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   # error = function(e)
   #         {
-  #             Messages$CheckAugmentationCompletion <- "red"
+  #             Messages$CheckEnrichmentCompletion <- "red"
   #             Messages$FinalMessage <- paste0("An error occured: \n", e)
   #         },
   #
@@ -1499,9 +1499,9 @@ if (Settings$CreateSubsets$HIVCancer)
   # #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   # finally =
   # {
-  #   # Return the Augmented Data Set (ADS), an Augmentation Report (defined above) and Messages
-    return(list(AugmentedDataSet = ADS,
-                AugmentationReport = ls_AugmentationReport,
+  #   # Return the Enriched Data Set (EDS), an Enrichment Report (defined above) and Messages
+    return(list(EnrichedDataSet = EDS,
+                EnrichmentReport = ls_EnrichmentReport,
                 Messages = Messages))
   # })
 

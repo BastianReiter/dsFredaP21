@@ -33,7 +33,7 @@ P21.AssessComorbidityDS <- function(DiagnosisData.S,
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
-  # DiagnosisData.S <- "P21.CuratedDataSet$DiagnosisICD"
+  # DiagnosisData.S <- "P21.RefinedDataSet$DiagnosisICD"
   # DiagnosticCodeFeature.S <- "ICD10Code"
   # IDFeature.S <- "CaseID"
   # IgnoredCategories.S <- c("canc", "metacanc")
