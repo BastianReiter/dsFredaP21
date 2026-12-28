@@ -1,5 +1,6 @@
 AggregateMethods:
     P21.GetCohortDescriptionDS,
+    P21.GetTestDataDS
 AssignMethods:
     P21.AssessComorbidityDS,
     P21.EnrichDataDS,
